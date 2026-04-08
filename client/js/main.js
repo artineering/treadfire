@@ -2,19 +2,28 @@ import { Renderer } from './Renderer.js';
 import { InputManager } from './InputManager.js';
 import { TankModel } from './TankModel.js';
 import { MapRenderer } from './MapRenderer.js';
+import { BulletRenderer } from './BulletRenderer.js';
+import { EffectsManager } from './EffectsManager.js';
 import { HUD } from './HUD.js';
-import { TANK_SPEED, TANK_TURN_SPEED, JUMP_VELOCITY, GRAVITY, TEAM_COLORS_HEX, TEAM } from '/shared/constants.js';
+import { TANK_SPEED, TANK_TURN_SPEED, JUMP_VELOCITY, GRAVITY, FIRE_COOLDOWN, TEAM_COLORS_HEX, TEAM } from '/shared/constants.js';
 import { MAPS } from '/shared/maps.js';
+import { BULLET_SPEED } from '/shared/constants.js';
+import { clampToArena, resolveTankCollisions, bulletHitsObstacle, bulletOutOfBounds } from '/shared/physics.js';
 
 // Init
 const canvas = document.getElementById('game-canvas');
 const renderer = new Renderer(canvas);
 const input = new InputManager(canvas);
 const mapRenderer = new MapRenderer(renderer.scene);
+const bulletRenderer = new BulletRenderer(renderer.scene);
+const effects = new EffectsManager(renderer.scene);
 const hud = new HUD();
 
+// Current map
+const currentMap = MAPS.classic;
+
 // Load map
-mapRenderer.load(MAPS.classic);
+mapRenderer.load(currentMap);
 
 // Create player tank
 const playerTank = new TankModel(TEAM_COLORS_HEX[TEAM.ROGUE]);
@@ -26,16 +35,17 @@ const player = {
     y: 0,
     z: 0,
     rotation: 0,
-    turretYaw: 0,   // Turret horizontal aim (world space)
-    turretPitch: 0,  // Turret vertical aim (clamped)
+    turretYaw: 0,
+    turretPitch: 0,
     velocityY: 0,
     speed: 0,
+    fireCooldown: 0,
 };
 
 // Mouse sensitivity
 const MOUSE_SENSITIVITY = 0.003;
-const MAX_TURRET_PITCH = Math.PI / 6;  // 30 degrees up
-const MIN_TURRET_PITCH = -Math.PI / 36; // ~5 degrees down
+const MAX_TURRET_PITCH = Math.PI / 6;
+const MIN_TURRET_PITCH = -Math.PI / 36;
 
 // Camera toggle
 input.onToggleCamera = () => {
@@ -49,6 +59,55 @@ input.onPointerLockChange = (locked) => {
 };
 
 hud.updateCameraMode(false);
+
+// Shooting
+function tryShoot() {
+    if (player.fireCooldown > 0) return;
+    player.fireCooldown = FIRE_COOLDOWN;
+
+    // Bullet direction from turret yaw + pitch (spherical to cartesian)
+    const cosPitch = Math.cos(player.turretPitch);
+    const sinPitch = Math.sin(player.turretPitch);
+    const cosYaw = Math.cos(player.turretYaw);
+    const sinYaw = Math.sin(player.turretYaw);
+
+    const dx = cosYaw * cosPitch;
+    const dy = sinPitch;
+    const dz = -sinYaw * cosPitch;
+
+    // Velocities (units/sec)
+    const vx = dx * BULLET_SPEED;
+    const vy = dy * BULLET_SPEED;
+    const vz = dz * BULLET_SPEED;
+
+    // Spawn position at barrel tip — offset along the actual barrel direction
+    const tipOffset = 5;
+    const spawnX = player.x + dx * tipOffset;
+    const spawnY = player.y + 2.0 + dy * tipOffset;
+    const spawnZ = player.z + dz * tipOffset;
+
+    bulletRenderer.spawn(spawnX, spawnY, spawnZ, vx, vy, vz, 0);
+
+    // Muzzle flash
+    effects.spawnMuzzleFlash(spawnX, spawnY, spawnZ);
+}
+
+// Collision check callback for bullets
+function checkBulletCollision(bullet) {
+    // Check arena bounds
+    if (bulletOutOfBounds(bullet, currentMap.width, currentMap.height)) {
+        return true;
+    }
+    // Check obstacle hits
+    if (bulletHitsObstacle(bullet, currentMap.obstacles)) {
+        return true;
+    }
+    // Ground hit
+    if (bullet.y <= 0) {
+        return true;
+    }
+    return false;
+}
 
 // Game loop
 let lastTime = performance.now();
@@ -94,16 +153,30 @@ function gameLoop(now) {
         player.velocityY = 0;
     }
 
+    // Tank-obstacle collisions
+    resolveTankCollisions(player, currentMap.obstacles);
+
     // Clamp to arena bounds
-    const halfW = MAPS.classic.width / 2 - 5;
-    const halfH = MAPS.classic.height / 2 - 5;
-    player.x = Math.max(-halfW, Math.min(halfW, player.x));
-    player.z = Math.max(-halfH, Math.min(halfH, player.z));
+    clampToArena(player, currentMap.width, currentMap.height);
+
+    // Shooting
+    player.fireCooldown -= dt;
+    if (input.shoot) {
+        tryShoot();
+    }
+
+    // Update bullets and check collisions
+    const hitPositions = bulletRenderer.update(dt, checkBulletCollision);
+    for (const pos of hitPositions) {
+        effects.spawnExplosion(pos.x, pos.y, pos.z);
+    }
+
+    // Update effects
+    effects.update(dt);
 
     // Update tank model
     playerTank.setPosition(player.x, player.y, player.z);
     playerTank.setRotation(player.rotation);
-    // Turret yaw is relative to body, pitch is absolute
     playerTank.setTurretRotation(player.turretYaw - player.rotation, player.turretPitch);
 
     // Update camera
@@ -116,6 +189,7 @@ function gameLoop(now) {
 
     // Update HUD
     hud.updateSpeed(player.speed);
+    hud.updateReload(player.fireCooldown, FIRE_COOLDOWN);
 
     // Render
     renderer.render();

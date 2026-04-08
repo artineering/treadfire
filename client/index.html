@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BZFlag Web</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <canvas id="game-canvas"></canvas>
+    <div id="hud">
+        <div id="crosshair"></div>
+        <div id="version"></div>
+        <div id="speed-indicator"></div>
+        <div id="camera-mode"></div>
+        <div id="flag-indicator"></div>
+    </div>
+    <div id="instructions" onclick="this.style.display='none'; document.getElementById('game-canvas').requestPointerLock();">
+        <h1>BZFlag Web</h1>
+        <p>WASD — Move &amp; Turn</p>
+        <p>Mouse — Look / Aim Turret</p>
+        <p>Left Click — Shoot</p>
+        <p>Space — Jump</p>
+        <p>C — Toggle Camera</p>
+        <p class="start">Click to Play</p>
+    </div>
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>

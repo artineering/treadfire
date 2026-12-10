@@ -122,6 +122,8 @@ at `http://<your computer's address>:8080`.
 
 ## Credits
 
+- Built with the help of Rich Conlan's [gamegen](https://github.com/zeveck/gamegen) plugin for
+  Claude Code.
 - Fonts: [Russo One](https://fonts.google.com/specimen/Russo+One) by Jovanny Lemonad, and
   [Barlow Semi Condensed](https://fonts.google.com/specimen/Barlow+Semi+Condensed) by The Barlow
   Project Authors, both under the SIL Open Font License 1.1 (`game/fonts/`).

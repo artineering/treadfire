@@ -84,7 +84,7 @@ export class Net {
 
   startPings() {
     clearInterval(this.pingTimer);
-    const ping = () => this.send({ t: 'ping', c: performance.now() });
+    const ping = () => this.send({ t: 'ping', c: performance.now(), r: Math.round(this.rtt * 1000) / 1000 });
     ping();
     this.pingTimer = setInterval(ping, 2000);
   }

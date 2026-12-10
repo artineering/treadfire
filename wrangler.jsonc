@@ -1,0 +1,20 @@
+// Cloudflare Workers settings: `npx wrangler deploy` (or Workers Builds from
+// the GitHub repo) publishes the game. README.md has the steps.
+{
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "treadfire",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./game",
+    "binding": "ASSETS",
+    // These go to the Worker first: the page (for link previews), the game
+    // socket and the server status.
+    "run_worker_first": ["/", "/index.html", "/ws", "/healthz"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ARENA", "class_name": "Arena" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }],
+  "observability": { "enabled": true }
+}

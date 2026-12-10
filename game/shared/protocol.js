@@ -37,7 +37,8 @@ export const validate = {
     && (m.token === undefined || isStr(m.token, 64)) && (m.pass === undefined || isStr(m.pass, 64))
     && (m.host === undefined || isStr(m.host, 64)) && (m.test === undefined || isStr(m.test, 64)),
   in: m => isInt(m.s, 0, 2 ** 31) && isInt(m.b, 0, 127) && (m.f === undefined || m.f === 0 || m.f === 1) && isNum(m.y) && Math.abs(m.y) < 100 && isNum(m.d) && m.d >= 0 && m.d < 1000,
-  ping: m => isNum(m.c),
+  // r: the client's round-trip estimate (s), for servers without protocol pings.
+  ping: m => isNum(m.c) && (m.r === undefined || isNum(m.r)),
   chat: m => isStr(m.text, 400),
   quick: m => isInt(m.i, 0, 5),
   team: m => Object.hasOwn(TEAMS, m.team),

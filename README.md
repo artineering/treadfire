@@ -103,6 +103,24 @@ Keep the token private: anyone who has it can run your tunnel.
   tunnel's URL to match.
 - `TREADFIRE_HOST_TOKEN`: a fixed host link secret. Without it, every run makes a new one.
 
+## Running it on Cloudflare Workers
+
+Treadfire can also run entirely on Cloudflare, with no computer of yours left on: the game files
+are served as static assets and the arena runs in a Durable Object (`worker/index.js`,
+`wrangler.jsonc`). It works on the free Workers plan.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), go to **Workers & Pages →
+   Create → Import a repository** and pick this repo.
+2. Name the Worker `treadfire` (or change `"name"` in `wrangler.jsonc` to match). Leave the build
+   command empty; the deploy command is `npx wrangler deploy`.
+3. After the first deploy, open the Worker's **Settings → Variables and Secrets** and add a
+   **secret** named `TREADFIRE_HOST_TOKEN`, set to a long random string. Your host link is then
+   `https://<your worker address>/?host=<that string>`. Without it, nobody gets the Host panel.
+4. Share `https://<your worker address>/` (or a custom domain from **Settings → Domains & Routes**).
+
+Every push to the repo redeploys it. An arena nobody is using stops after two minutes and starts
+again on the next visit. To try the Worker on your own computer first: `npx wrangler dev`.
+
 ## Playing locally
 
 To play on your own computer or home network without a tunnel:
@@ -117,6 +135,7 @@ at `http://<your computer's address>:8080`.
 - `game/`: the browser client (three.js, no build step). `game/shared/` holds the physics,
   ballistics, maps and protocol that the client and the server both use.
 - `server.js` and `server/`: the authoritative game server (30 ticks a second) and its bots.
+- `worker/` and `wrangler.jsonc`: the same server as a Cloudflare Worker with a Durable Object.
 - `npm test` runs the test suite.
 - `legacy/` holds the original prototype this game grew from.
 

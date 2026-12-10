@@ -6,3 +6,5 @@ assets/anim8gen/
 .playwright/
 .*-history.jsonl
 .playwright-cli/
+.wrangler/
+.dev.vars

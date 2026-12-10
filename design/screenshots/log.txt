@@ -1,0 +1,21 @@
+[requestfailed] http://localhost:8090/healthz net::ERR_ABORTED
+[shot] design\screenshots\desktop-800x600-01-title.png
+[shot] design\screenshots\desktop-800x600-02-how.png
+[shot] design\screenshots\desktop-800x600-03-settings.png
+[shot] design\screenshots\desktop-800x600-04-playing.png
+[scan] 04-playing [{"kind":"orphan","text":"W A S D to drive · mouse aims and sets range · click fires","last":"fires","where":"div#hint"}]
+[shot] design\screenshots\desktop-800x600-05-scoreboard.png
+[scan] 05-scoreboard [{"kind":"orphan","text":"W A S D to drive · mouse aims and sets range · click fires","last":"fires","where":"div#hint"}]
+[shot] design\screenshots\desktop-800x600-06-chat.png
+[shot] design\screenshots\desktop-800x600-07-pause.png
+[shot] design\screenshots\desktop-800x600-08-how-from-pause.png
+[shot] design\screenshots\desktop-800x600-09-host.png
+[shot] design\screenshots\desktop-800x600-10-death.png
+[shot] design\screenshots\desktop-800x600-11-round-end.png
+[shot] design\screenshots\desktop-800x600-12-dustbowl-beacon.png
+[shot] design\screenshots\desktop-800x600-12-mesas-brawl.png
+[shot] design\screenshots\desktop-800x600-12-mesas-beacon.png
+[shot] design\screenshots\desktop-800x600-12-rustwater-brawl.png
+[shot] design\screenshots\desktop-800x600-12-rustwater-beacon.png
+[shot] design\screenshots\desktop-800x600-13-after-leave.png
+summary desktop-800x600 scan problems 2 draws 54 fps 29

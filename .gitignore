@@ -1,1 +1,8 @@
 node_modules/
+.env
+.gamegen/
+.anim8gen/
+assets/anim8gen/
+.playwright/
+.*-history.jsonl
+.playwright-cli/

@@ -1,0 +1,81 @@
+/* ---- Touch controls (phones and tablets, landscape) ---- */
+/* #touch itself is unpositioned, so the control layer can sit under the menu
+   screens (z 20) while the portrait overlay sits above them. */
+#touch { touch-action: none; }
+#touch .tc-layer { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 10; touch-action: none;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+#touch button, #touch .tc-pad { touch-action: none; -webkit-tap-highlight-color: transparent; }
+
+/* Shared look: semi-transparent navy, thin edge, ink icons. */
+#touch .tc-btn, #touch .tc-icon, #touch .tc-pad {
+  position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
+  background: rgba(8, 12, 24, .42); border: 1.5px solid rgba(154, 166, 196, .38); border-radius: 50%; color: var(--ink, #F4EBDD);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35); transition: background .08s, border-color .08s, transform .08s; }
+#touch svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#touch svg .f { fill: currentColor; stroke: none; }
+#touch .down { background: rgba(255, 176, 32, .28); border-color: rgba(255, 176, 32, .85); transform: scale(.95); }
+#touch .on { border-color: var(--amber, #FFB020); color: var(--amber, #FFB020); }
+
+/* Top-right icons (44 px). */
+#touch .tc-icons { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); display: flex; gap: 8px; }
+#touch .tc-icon { position: relative; width: 44px; height: 44px; border-radius: 10px; }
+#touch .tc-icon svg { width: 22px; height: 22px; }
+
+/* Quick chat menu, under the icons. */
+#touch .tc-chat { position: absolute; top: calc(60px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; background: var(--panel, rgba(8, 12, 24, .82));
+  border: 1px solid var(--edge, #2C3A5E); border-radius: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); z-index: 2; }
+#touch .tc-chat button { min-width: 104px; height: 38px; padding: 0 12px; background: #141D36; border: 1px solid var(--edge, #2C3A5E); border-radius: 4px;
+  font-weight: 700; font-size: 16px; letter-spacing: .03em; color: var(--ink, #F4EBDD); }
+#touch .tc-chat button:active { border-color: var(--amber, #FFB020); }
+
+/* Bottom right: the pad (84 px, center 120 px above the safe bottom), Arc to
+   its left, Zoom above Arc, Hop above the pad. */
+#touch .tc-pad { width: 84px; height: 84px; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 61, 36, .22); border: 2px solid rgba(255, 122, 102, .7); }
+#touch .tc-pad svg { width: 38px; height: 38px; stroke-width: 1.8; }
+#touch .tc-pad.down { background: rgba(255, 61, 36, .38); border-color: #FF7A66; transform: none; }
+#touch .tc-pad.repeat { border-color: var(--amber, #FFB020); box-shadow: 0 0 0 4px rgba(255, 176, 32, .3), 0 2px 10px rgba(0, 0, 0, .35); animation: tc-pulse .3s infinite; }
+#touch .tc-pad.cancel { background: rgba(8, 12, 24, .55); border-color: rgba(154, 166, 196, .5); }
+#touch .tc-pad.cancel svg { opacity: .15; }
+#touch .tc-x { display: none; position: absolute; inset: 0; }
+#touch .tc-pad.cancel .tc-x { display: block; }
+#touch .tc-x::before, #touch .tc-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 3px; border-radius: 2px;
+  background: var(--ink, #F4EBDD); transform: translate(-50%, -50%) rotate(45deg); }
+#touch .tc-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+@keyframes tc-pulse { 50% { background: rgba(255, 176, 32, .3); } }
+/* Where to slide back to cancel, shown once the thumb has left the pad. */
+#touch .tc-padmark { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%;
+  border: 1.5px dashed rgba(244, 235, 221, .55); pointer-events: none; }
+
+#touch .tc-btn { width: 64px; height: 64px; gap: 1px; }
+#touch .tc-btn span { font-family: 'Russo One', sans-serif; font-size: 9px; letter-spacing: .1em; color: var(--dim, #9AA6C4); }
+#touch .tc-btn.on span { color: var(--amber, #FFB020); }
+#touch .tc-arc { right: calc(114px + env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+#touch .tc-arc b { font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: .06em; }
+#touch .tc-arc.high b { color: var(--amber, #FFB020); }
+#touch .tc-zoom { right: calc(114px + env(safe-area-inset-right, 0px)); bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+#touch .tc-hop { right: calc(26px + env(safe-area-inset-right, 0px)); bottom: calc(174px + env(safe-area-inset-bottom, 0px)); }
+
+/* The stick: appears where the thumb lands (radius 60 px). */
+#touch .tc-stick { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(8, 12, 24, .1) 40%, rgba(8, 12, 24, .38)); border: 1.5px solid rgba(154, 166, 196, .45); }
+#touch .tc-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: rgba(244, 235, 221, .28); border: 1.5px solid rgba(244, 235, 221, .7); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+
+/* Portrait: ask for landscape (touch devices only). Above the menu screens. */
+#touch .tc-portrait { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #04060D; color: var(--ink, #F4EBDD); font-family: 'Russo One', sans-serif; font-size: 22px; letter-spacing: .05em; text-align: center; padding: 24px; }
+#touch .tc-portrait svg { width: 72px; height: 72px; stroke: var(--amber, #FFB020); stroke-width: 1.4; animation: tc-turn 2.4s ease-in-out infinite; }
+@keyframes tc-turn { 0%, 30% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+
+/* The phone HUD while the touch controls show: the kill feed moves under the
+   icons, and ping lives in the scoreboard only. */
+body.tf-touch #feed { top: calc(62px + env(safe-area-inset-top, 0px)); font-size: 14px; }
+body.tf-touch #feed div:nth-child(n+4) { display: none; }
+body.tf-touch #ping { display: none; }
+/* Phone layout: the radar (96 px) and chat move to the top left, out of the
+   stick zone; chat keeps 3 short lines. */
+body.tf-touch #radarBox { top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto; left: calc(10px + env(safe-area-inset-left, 0px)); width: 96px; height: 96px; }
+body.tf-touch #chat { top: calc(112px + env(safe-area-inset-top, 0px)); bottom: auto; left: calc(10px + env(safe-area-inset-left, 0px)); width: min(300px, 34vw); font-size: 14px; }
+body.tf-touch #chat div:nth-last-child(n+4) { display: none; }

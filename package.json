@@ -1,13 +1,19 @@
 {
-  "name": "bzflag-web",
+  "name": "treadfire",
   "version": "0.1.0",
-  "description": "Browser-based 3D multiplayer BZFlag tank game",
+  "description": "Treadfire: a multiplayer 3D tank arena for the browser",
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "dev": "node --watch server.js",
+    "host": "node scripts/host.js"
   },
   "dependencies": {
-    "ws": "^8.16.0"
+    "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

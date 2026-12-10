@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04060D">
+<title>Treadfire</title>
+<meta name="description" content="Join my tank match: lob shells over the dunes by moonlight. No install.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Treadfire">
+<meta property="og:description" content="Join my tank match: lob shells over the dunes by moonlight. No install.">
+<meta property="og:url" content="%ORIGIN%/">
+<meta property="og:image" content="%ORIGIN%/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Treadfire">
+<meta name="twitter:description" content="Join my tank match: lob shells over the dunes by moonlight. No install.">
+<meta name="twitter:image" content="%ORIGIN%/assets/social.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/touch.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- In-world labels (names over tanks) and the marker readout. -->
+<div id="labels"></div>
+<div id="readout" class="hidden">
+  <svg class="reload" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" class="track"/><circle cx="12" cy="12" r="9" class="fill"/></svg>
+  <span class="dist">60 m</span><span class="chip arc">LOW</span>
+  <div class="toast"></div>
+</div>
+<div id="stamp"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="top">
+    <div class="score"><span id="scoreText"></span></div>
+    <div id="timer">5:00</div>
+  </div>
+  <div id="feed"></div>
+  <div class="bottom">
+    <div id="modChip" class="hidden"><span class="badge"></span><span class="name"></span><span class="left"></span></div>
+    <div class="health"><div class="bar"><div class="fill"></div><div class="shield"></div></div><span class="num">100</span></div>
+  </div>
+  <div id="radarBox"><canvas id="radar" width="176" height="176"></canvas></div>
+  <div id="chat"></div>
+  <input id="chatInput" class="hidden" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Say something · Enter sends · Esc cancels">
+  <div id="fps" class="hidden"></div>
+  <div id="ping">-- ms</div>
+  <div id="vignette"></div>
+  <div id="hitArrow"></div>
+  <div id="takeAim" class="hidden">Click to take aim</div>
+  <div id="hint" class="hidden"></div>
+  <div id="centerMsg" class="hidden"></div>
+</div>
+
+<div id="scoreboard" class="hidden panel"><table><thead><tr><th>#</th><th>Name</th><th class="pts">Scrap</th><th>K</th><th>D</th><th>Ping</th></tr></thead><tbody></tbody></table></div>
+
+<div id="death" class="hidden">
+  <div class="big">Wrecked</div>
+  <div class="by"></div>
+  <div class="count"></div>
+  <div class="tip"></div>
+</div>
+
+<div id="roundEnd" class="hidden panel">
+  <div class="banner"></div>
+  <div class="awards"></div>
+  <div class="ranks"></div>
+  <div class="next"></div>
+</div>
+
+<!-- Screens -->
+<div id="loading" class="screen">
+  <div class="logo">TREADFIRE</div>
+  <div class="progress"><div class="fill"></div></div>
+  <div class="sub">Loading…</div>
+</div>
+
+<div id="title" class="screen hidden">
+  <div class="logo">TREADFIRE</div>
+  <div class="tag">Lob shells over the dunes by moonlight</div>
+  <div class="card panel">
+    <label class="field">Name <input id="nameInput" maxlength="16" autocomplete="off" spellcheck="false"></label>
+    <div class="field">Paint <div id="paints" class="swatches"></div></div>
+    <div class="field" id="teamField">Team
+      <div class="seg" id="teamSeg">
+        <button data-team="rust">Rust</button><button data-team="auto" class="on">Auto</button><button data-team="teal">Teal</button>
+      </div>
+    </div>
+    <button id="joinBtn" class="primary">Join match</button>
+    <div id="serverLine" class="serverline">Looking for the match…</div>
+    <div class="links">
+      <button id="setBtn" class="link">Settings</button>
+      <button id="howBtn" class="link">How to play</button>
+      <button id="inviteBtn" class="link">Copy invite link</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="card panel">
+    <h2>Paused</h2>
+    <button id="resumeBtn" class="primary">Resume</button>
+    <button id="setBtn2">Settings</button>
+    <button id="howBtn2">How to play</button>
+    <button id="teamBtn" class="hidden">Switch team</button>
+    <button id="hostBtn" class="hidden">Host controls</button>
+    <button id="sdBtn" class="hold"><span class="fillbar"></span><span class="label">Self-destruct (hold)</span></button>
+    <button id="leaveBtn">Leave match</button>
+    <div class="small">The match keeps going while you're here.</div>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="card panel wide">
+    <h2>Settings</h2>
+    <div class="setgrid">
+      <label>Master volume <input type="range" id="volMaster" min="0" max="1" step="0.05"></label>
+      <label>Effects <input type="range" id="volEffects" min="0" max="1" step="0.05"></label>
+      <label>Music <input type="range" id="volMusic" min="0" max="1" step="0.05"></label>
+      <label class="check"><input type="checkbox" id="optMute"> Mute (M)</label>
+      <label class="desk">Mouse sensitivity <input type="range" id="optSens" min="0.3" max="3" step="0.05"></label>
+      <label class="check desk"><input type="checkbox" id="optInvert"> Invert distance (mouse)</label>
+      <label class="tch">Touch aim: turn <input type="range" id="optTYaw" min="0.4" max="2.5" step="0.05"></label>
+      <label class="tch">Touch aim: distance <input type="range" id="optTDist" min="0.4" max="2.5" step="0.05"></label>
+      <label class="check tch"><input type="checkbox" id="optSnap"> Range snap (touch)</label>
+      <label>Graphics <span class="seg" id="optQuality"><button data-q="high">High</button><button data-q="low">Low</button></span></label>
+      <label class="check"><input type="checkbox" id="optFps"> Show FPS</label>
+    </div>
+    <button id="setClose" class="primary">Done</button>
+  </div>
+</div>
+
+<div id="host" class="screen hidden">
+  <div class="card panel wide">
+    <h2>Host controls</h2>
+    <div class="setgrid">
+      <label>Next round <select id="hNext"></select></label>
+      <label class="check"><input type="checkbox" id="hLock"> Stay on this pick</label>
+      <label class="check"><input type="checkbox" id="hBots"> Bots fill the arena</label>
+      <label>Tanks in the arena <input type="range" id="hCount" min="2" max="12" step="1"><span id="hCountV"></span></label>
+      <label>Bot skill <span class="seg" id="hSkill"><button data-s="auto">Auto</button><button data-s="easy">Easy</button><button data-s="medium">Medium</button><button data-s="hard">Hard</button></span></label>
+      <label class="check"><input type="checkbox" id="hHvb"> Humans vs bots (Beacon Run)</label>
+      <label>Password <input id="hPass" maxlength="32" autocomplete="off" placeholder="none"></label>
+      <!-- Beside the password, so the panel still fits a phone held sideways. -->
+      <div class="kicks" id="hKick"></div>
+    </div>
+    <div class="row"><button id="hRestart">Restart round</button><button id="hClose" class="primary">Done</button></div>
+  </div>
+</div>
+
+<div id="how" class="screen hidden">
+  <div class="card panel wide">
+    <h2>How to play</h2>
+    <div class="howgrid tch">
+      <div><b>Left thumb</b> drives: push where you want to go</div>
+      <div><b>Right thumb</b> drag sideways aims; up and down moves the ring</div>
+      <div><b>Tap the fire pad</b> fire (hold to keep firing)</div>
+      <div><b>Drag off the pad and lift</b> aim and fire in one go</div>
+      <div><b>ARC</b> switch Low and High · <b>ZOOM</b> look further · <b>HOP</b> with Hop Jets</div>
+      <div><b>Top right</b> scoreboard · quick chat · menu</div>
+    </div>
+    <div class="howgrid desk">
+      <div><b>W A S D</b> drive and turn</div>
+      <div><b>Mouse</b> left and right aims; forward and back moves the ring</div>
+      <div><b>Click</b> fire (hold to keep firing)</div>
+      <div><b>Q</b> switch Low and High arc</div>
+      <div><b>Right mouse</b> zoom · <b>Space</b> hop (Hop Jets)</div>
+      <div><b>Tab</b> scoreboard · <b>Esc</b> menu · <b>M</b> mute</div>
+    </div>
+    <p>The ring on the ground is where your shell lands. Low arc is fast and flat, for moving tanks.
+      High arc lobs over cover onto tanks hiding behind it.</p>
+    <p>Drive over glowing crates for mods, each for 20 s: Twin Barrel, Ricochet, Hop Jets, Nitro Treads and Bulwark; a Repair Kit mends you.</p>
+    <p>Scrap Brawl: every wreck is 1 scrap, and the most scrap wins. Beacon Run: carry the enemy beacon to your&nbsp;pad.</p>
+    <button id="howClose" class="primary">Got it</button>
+  </div>
+</div>
+
+<div id="error" class="screen hidden">
+  <div class="card panel">
+    <h2 class="what">Lost connection</h2>
+    <p class="detail"></p>
+    <button id="retryBtn" class="primary">Rejoin</button>
+    <button id="errTitleBtn" class="primary hidden">Back to title</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

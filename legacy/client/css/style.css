@@ -1,0 +1,205 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #111;
+    color: #eee;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+}
+
+#crosshair::before,
+#crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+#crosshair::before {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 100%;
+}
+
+#crosshair::after {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 2px;
+}
+
+#version {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+#speed-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+#flag-indicator {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform: translate(-50%, 40px);
+    font-size: 14px;
+    color: #FFD700;
+    text-align: center;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+}
+
+#instructions {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(0, 0, 0, 0.7);
+    padding: 30px 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 20;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+#instructions h1 {
+    font-size: 32px;
+    margin-bottom: 16px;
+    color: #FFD700;
+}
+
+#instructions p {
+    margin: 6px 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+#instructions .start {
+    margin-top: 20px;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+#camera-mode {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+#reload-bar {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+#reload-fill {
+    height: 100%;
+    width: 100%;
+    background: #FFD700;
+    border-radius: 2px;
+    transition: width 0.05s linear;
+}
+
+#periscope-border {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: min(200px, 20vw);
+    height: min(200px, 20vw);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+#periscope-border::before {
+    content: 'PERISCOPE';
+    position: absolute;
+    top: -18px;
+    left: 0;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 1px;
+}
+
+#periscope-crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+}
+
+#periscope-crosshair::before,
+#periscope-crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 80, 80, 0.6);
+}
+
+#periscope-crosshair::before {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 100%;
+}
+
+#periscope-crosshair::after {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 1px;
+}
